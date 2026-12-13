@@ -1,0 +1,8 @@
+**
+!LICENSE
+!README.md
+!pyproject.toml
+!src/
+!src/cipherbridge/
+!src/cipherbridge/*.py
+!src/cipherbridge/fixture.rules

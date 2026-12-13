@@ -43,6 +43,9 @@ def test_stats_only_cannot_pass_as_a_negative_control(tmp_path: Path) -> None:
     [
         f"# sid:{TEST_SIGNATURE_ID};\n",
         f'# alert http any any -> any any (msg:"Disabled"; sid:{TEST_SIGNATURE_ID}; rev:1;)\n',
+        f' alert http any any -> any any (msg:"Indented"; sid:{TEST_SIGNATURE_ID}; rev:1;)\n',
+        f'\talert http any any -> any any (msg:"Tabbed"; sid:{TEST_SIGNATURE_ID}; rev:1;)\n',
+        f'alert http any any -> any any (msg:"Truncated"; sid:{TEST_SIGNATURE_ID}; rev:1;) \\\n',
         (
             'alert http any any -> any any (msg:"Other"; '
             f"metadata: former sid:{TEST_SIGNATURE_ID}; sid:{TEST_SIGNATURE_ID + 1}; rev:1;)\n"
@@ -80,8 +83,8 @@ def test_fixture_sid_validation_accepts_bundled_and_valid_rules(tmp_path: Path) 
     multiline = tmp_path / "multiline.rules"
     multiline.write_text(
         "# Leading comment \\\n"
-        "alert http any any -> any any ( \\\n"
-        '    msg:"Fixture ) test"; \\\n'
+        "alert http any any -> any any ( \\   \n"
+        '    msg:"Fixture ) test"; \\ \t\n'
         '    content:"trailing\\\\"; \\\n'
         f"    sid : {TEST_SIGNATURE_ID} ; \\\n"
         "    rev:1; \\\n"

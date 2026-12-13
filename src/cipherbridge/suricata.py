@@ -68,22 +68,19 @@ def read_alerts(path: Path) -> list[Alert]:
 
 
 def _iter_rules(lines: Iterable[str]) -> Iterator[str]:
-    """Yield active Suricata rules, skipping comments and joining continuations."""
-    parts: list[str] = []
+    """Yield active Suricata rules, matching DetectLoadSigFile line joining."""
+    buf = ""
     for raw_line in lines:
-        line = raw_line.rstrip("\r\n")
-        if not parts:
-            stripped = line.lstrip()
-            if not stripped or stripped.startswith("#"):
-                continue
-        if line.endswith("\\"):
-            parts.append(line[:-1])
+        buf += raw_line
+        if not buf or buf[0] in ("\n", "\r", " ", "#", "\t"):
+            buf = ""
             continue
-        parts.append(line)
-        yield "".join(parts)
-        parts.clear()
-    if parts:
-        yield "".join(parts)
+        trimmed = buf.rstrip(" \t\n\r\v\f")
+        if trimmed.endswith("\\"):
+            buf = trimmed[:-1]
+            continue
+        yield buf.rstrip("\r\n")
+        buf = ""
 
 
 def _rule_options(rule: str) -> list[str] | None:

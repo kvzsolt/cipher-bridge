@@ -1,0 +1,1 @@
+alert http any any -> any any (msg:"CipherBridge synthetic HTTP fixture"; flow:established,to_server; http.uri; content:"/cipherbridge-test"; sid:4200001; rev:1;)

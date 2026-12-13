@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 186" width="1040" height="186" role="img" aria-labelledby="title desc">
+  <title id="title">CipherBridge</title>
+  <desc id="desc">A teal bridge connects a packet trace with a verified signal.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="0.25"><stop stop-color="#081429"/><stop offset="1" stop-color="#112c42"/></linearGradient>
+    <linearGradient id="signal"><stop stop-color="#60a5fa"/><stop offset="0.63" stop-color="#52e6cc"/><stop offset="1" stop-color="#b0ffbf"/></linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 24V0H24" stroke="#a5e8fe" stroke-opacity=".1" fill="none"/></pattern>
+  </defs>
+  <rect width="1040" height="186" rx="18" fill="url(#bg)"/>
+  <rect x="572" width="464" height="186" rx="18" fill="url(#grid)"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M49 107H173M74 125V61M147 125V61M49 95Q65 93 74 65Q110 130 147 65Q154 90 173 95" stroke="url(#signal)" stroke-width="7"/>
+    <path d="M90 88V105M110 99V105M130 88V105" stroke="#66ead3" stroke-width="4"/>
+    <path d="M589 97H615V78H630V97H655V78H670V97H710L727 97L739 66L757 128L773 49L791 100L808 78L823 97H928" stroke="url(#signal)" stroke-width="4"/>
+    <circle cx="951" cy="97" r="23" stroke="#a5fcbf" stroke-width="3"/>
+    <path d="M940 97L948 105L962 89" stroke="#a5fcbf" stroke-width="4"/>
+  </g>
+  <text x="204" y="111" fill="#f4faff" font-weight="700" font-family="Inter, DejaVu Sans, sans-serif" font-size="51" letter-spacing="-2.2">Cipher<tspan fill="#69efd5">Bridge</tspan></text>
+</svg>

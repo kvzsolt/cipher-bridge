@@ -194,7 +194,7 @@ cython_debug/
 # .idea/
 
 # Abstra
-#   Abstra is an AI-powered process automation framework.
+
 #   Ignore directories containing user credentials, local state, and settings.
 #   Learn more at https://abstra.io/docs
 .abstra/
@@ -221,3 +221,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local guidance, generated traffic and inspection output
+/AGENTS.md
+/CLAUDE.md
+/artifacts/
+*.pcap
+*.pcapng
+eve.json
+/cipherbridge-private*.zip

@@ -5,6 +5,7 @@ import pytest
 
 from cipherbridge import TEST_SIGNATURE_ID, read_alerts
 from cipherbridge.cli import main
+from cipherbridge.suricata import DEFAULT_RULES, _has_fixture_sid
 
 
 def test_read_alerts(tmp_path: Path) -> None:
@@ -37,14 +38,54 @@ def test_stats_only_cannot_pass_as_a_negative_control(tmp_path: Path) -> None:
         read_alerts(path)
 
 
-def test_disabled_rule_cannot_pass_as_a_negative_control(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    "rule_text",
+    [
+        f"# sid:{TEST_SIGNATURE_ID};\n",
+        f'# alert http any any -> any any (msg:"Disabled"; sid:{TEST_SIGNATURE_ID}; rev:1;)\n',
+        (
+            'alert http any any -> any any (msg:"Other"; '
+            f"metadata: former sid:{TEST_SIGNATURE_ID}; sid:{TEST_SIGNATURE_ID + 1}; rev:1;)\n"
+        ),
+        (
+            f'alert http any any -> any any (msg:"decoy \\"; sid:{TEST_SIGNATURE_ID};"; '
+            f"sid:{TEST_SIGNATURE_ID + 1}; rev:1;)\n"
+        ),
+        (
+            "alert http any any -> any any ("
+            f"metadata: escaped\\; sid:{TEST_SIGNATURE_ID}; sid:{TEST_SIGNATURE_ID + 1}; rev:1;)\n"
+        ),
+        f"sid:{TEST_SIGNATURE_ID};\n",
+        f"alert http any any -> any any (sid:{TEST_SIGNATURE_ID}; sid:{TEST_SIGNATURE_ID + 1};)\n",
+    ],
+)
+def test_invalid_or_missing_fixture_sid_cannot_pass_as_a_negative_control(
+    tmp_path: Path, rule_text: str
+) -> None:
     pcap = str(tmp_path / "fixture.pcap")
     assert main(["fixture", "--negative", "--output", pcap]) == 0
     config = tmp_path / "suricata.yaml"
     config.touch()
     rules = tmp_path / "disabled.rules"
-    rules.write_text(f"# sid:{TEST_SIGNATURE_ID};\n", encoding="utf-8")
+    rules.write_text(rule_text, encoding="utf-8")
     output = tmp_path / "logs"
     command = ["detect", "--pcap", pcap, "--rules", str(rules), "--config", str(config)]
     assert main([*command, "--output", str(output), "--expect", "no-alert"]) == 2
     assert not output.exists()
+
+
+def test_fixture_sid_validation_accepts_bundled_and_valid_rules(tmp_path: Path) -> None:
+    assert _has_fixture_sid(DEFAULT_RULES)
+
+    multiline = tmp_path / "multiline.rules"
+    multiline.write_text(
+        "# Leading comment \\\n"
+        "alert http any any -> any any ( \\\n"
+        '    msg:"Fixture ) test"; \\\n'
+        '    content:"trailing\\\\"; \\\n'
+        f"    sid : {TEST_SIGNATURE_ID} ; \\\n"
+        "    rev:1; \\\n"
+        ")\n",
+        encoding="utf-8",
+    )
+    assert _has_fixture_sid(multiline)

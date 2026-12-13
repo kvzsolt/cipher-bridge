@@ -2,8 +2,8 @@
 
 import json
 import os
-import re
 import subprocess
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -67,6 +67,79 @@ def read_alerts(path: Path) -> list[Alert]:
     return alerts
 
 
+def _iter_rules(lines: Iterable[str]) -> Iterator[str]:
+    """Yield active Suricata rules, skipping comments and joining continuations."""
+    parts: list[str] = []
+    for raw_line in lines:
+        line = raw_line.rstrip("\r\n")
+        if not parts:
+            stripped = line.lstrip()
+            if not stripped or stripped.startswith("#"):
+                continue
+        if line.endswith("\\"):
+            parts.append(line[:-1])
+            continue
+        parts.append(line)
+        yield "".join(parts)
+        parts.clear()
+    if parts:
+        yield "".join(parts)
+
+
+def _rule_options(rule: str) -> list[str] | None:
+    """Extract semicolon-terminated options from one Suricata rule."""
+    header, sep, body = rule.partition("(")
+    if not sep or not header.strip():
+        return None
+    options: list[str] = []
+    current: list[str] = []
+    in_quotes = False
+    escaped = False
+    for index, char in enumerate(body):
+        if escaped:
+            current.append(char)
+            escaped = False
+            continue
+        if char == "\\":
+            current.append(char)
+            escaped = True
+            continue
+        if char == '"':
+            in_quotes = not in_quotes
+            current.append(char)
+            continue
+        if not in_quotes:
+            if char == ";":
+                options.append("".join(current).strip())
+                current.clear()
+                continue
+            if char == ")":
+                if "".join(current).strip() or body[index + 1 :].strip():
+                    return None
+                return options
+        current.append(char)
+    return None
+
+
+def _has_fixture_sid(path: Path, expected_sid: int = TEST_SIGNATURE_ID) -> bool:
+    """Return whether a rules file defines an active rule with expected_sid."""
+    target = str(expected_sid)
+    with path.open(encoding="utf-8") as stream:
+        for rule in _iter_rules(stream):
+            options = _rule_options(rule)
+            if options is None:
+                continue
+            sids = [
+                value.strip()
+                for option in options
+                for keyword, sep, value in (option.partition(":"),)
+                if sep and keyword.strip() == "sid"
+            ]
+            if sids == [target]:
+                return True
+    return False
+
+
 def run_offline(
     *,
     pcap: Path,
@@ -79,10 +152,8 @@ def run_offline(
         if not source.is_file():
             raise FileNotFoundError(f"Expected a regular file at {source}")
     # Suricata can exit successfully with an empty or commented-out rule file.
-    marker = re.compile(rf"\bsid\s*:\s*{TEST_SIGNATURE_ID}\s*;")
-    with rules.open(encoding="utf-8") as stream:
-        if not any(marker.search(line) for line in stream if not line.lstrip().startswith("#")):
-            raise ValueError(f"Expected fixture SID {TEST_SIGNATURE_ID} in {rules}")
+    if not _has_fixture_sid(rules):
+        raise ValueError(f"Expected fixture SID {TEST_SIGNATURE_ID} in {rules}")
     output.mkdir(parents=True, exist_ok=False)
     subprocess.run(
         [

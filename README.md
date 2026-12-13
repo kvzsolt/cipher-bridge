@@ -107,14 +107,17 @@ out of fixtures and reports. See the [lab boundaries](SECURITY.md#lab-boundaries
 | Version | Milestone | How we know it works |
 | --- | --- | --- |
 | **v0.1** | **Offline detection** | The installed wheel and real Suricata agree on both fixtures. |
-| v0.2 | Versioned EVE and Tetragon events | Sanitized fixtures round-trip with source identity and missing fields preserved. |
+| v0.2 | Versioned EVE and Tetragon events | Sanitized fixtures round-trip with source identity, redaction rules and missing fields preserved. |
 | v0.3 | Evidence-based correlation | Replaying reordered events gives the same links. Ambiguous matches stay unresolved. |
-| v0.4 | Opt-in application metadata | An authorized lab can limit fields, expire records and disconnect cleanly. |
-| v0.5 | Bounded streaming | Burst tests account for losses and report latency, throughput and memory use. |
-| v0.6 | Incremental Rust port | Each ported module matches the Python reference on shared fixtures and verdicts. |
+| v0.4 | Developer output connectors | Correlated bursts collapse by fingerprint into deterministic Webhook, Discord, Linear and Sentry payloads. |
+| v0.5 | Opt-in application metadata | An authorized lab can limit fields, enrich incidents, expire records and disconnect cleanly. |
+| v0.6 | Bounded streaming | Burst tests account for losses and sink backpressure while reporting latency, throughput and memory use. |
+| v0.7 | Incremental Rust port | Each ported module matches the Python reference on shared fixtures, links and sink payloads. |
 
-Future milestones depend on the evidence in the last column. Python remains the reference
-implementation throughout the migration.
+Input scope stays focused on Suricata, Tetragon and opt-in application context rather than
+general log routing. Output connectors emit only redacted, correlated incidents with stable
+deduplication fingerprints. Future milestones depend on the evidence in the last column, and
+Python remains the reference implementation throughout the migration.
 
 ## Get involved
 
